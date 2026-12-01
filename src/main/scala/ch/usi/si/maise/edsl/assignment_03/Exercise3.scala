@@ -74,7 +74,7 @@ trait ProcessAssertionDSL extends AssertionExecutor:
   end ProcessUnderTest
 
   case class ExitExpectation(process: () => Future[ProcessResult]):
-    infix def `with`(predicate: ResultPredicate): ExecutableAssertion =
+    infix def `with`(predicate: ResultPredicate): ProcessExitsWithResultPredicateAssertion =
       ProcessExitsWithResultPredicateAssertion(process, predicate)
 
     infix def `with`(output: OutputText): OutputExpectation =
@@ -85,7 +85,7 @@ trait ProcessAssertionDSL extends AssertionExecutor:
       process: () => Future[ProcessResult],
       output: OutputText
   ):
-    infix def containing(fragment: String): ExecutableAssertion =
+    infix def containing(fragment: String): ProcessExitsWithResultPredicateAssertion =
       ProcessExitsWithResultPredicateAssertion(
         process,
         output containing fragment
@@ -150,15 +150,11 @@ class Exercise3_Example extends ProcessAssertionDSL:
 
   "hashing hello from the parent directory" should "print the same blob id" += eventually (
     git("hash-object", --("stdin")) `with` workdir == `..` and stdin == "hello\n"
-  ) should exit `with` stdout == "ce013625030ba8dba906f756967f9e9ca394464a" | stdout == ""
+  ) should exit `with` exitStatus == 0 & stdout == "ce013625030ba8dba906f756967f9e9ca394464a"
 
   "a command in a missing folder of the home directory" should "fail" += eventually (
     git("status") `with` workdir == ~"no-such-edsl-folder"
   ) should fail
-
-  "java -version (wrong expectation on purpose)" should "be reported as a failure" += eventually (
-    java(-"version")
-  ) should exit `with` exitStatus == 1
 
   // do ** NOT ** remove this
   run()

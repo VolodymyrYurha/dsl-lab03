@@ -13,8 +13,11 @@ object CommandDSL:
 
   def cmd(name: String): Executable = Executable(name)
 
-  given Conversion[String, Argument] = 
-    (paramStr: String) => Positional(paramStr)
+  given Conversion[String, Argument] =
+    (value: String) => Positional(value)
+
+  given [A](using Numeric[A]): Conversion[A, Argument] =
+    (value: A) => Positional(value.toString)
 
   extension (name: String)
     def unary_- : ShortFlag = ShortFlag(name)
@@ -22,7 +25,9 @@ object CommandDSL:
   def --(name: String): LongFlag = LongFlag(name)
 
   extension (flag: Flag)
-    def :=(value: Int): OptionWithValue = OptionWithValue(flag, value.toString()) 
+    def :=[A](value: A)(using Numeric[A]): OptionWithValue =
+      OptionWithValue(flag, value.toString)
+
     def :=(value: String): OptionWithValue = OptionWithValue(flag, value)
 
 end CommandDSL
@@ -43,7 +48,6 @@ end CommandDSL
   /** A command with a positional argument and a flag, equivalent to:
     * git status -s
     */
-  // its basically syntax sugar for the git.apply(...) so basically calling a method over the object directly 
   val status = git("status", -"s")
   println(status)
 
@@ -61,11 +65,13 @@ end CommandDSL
   )
   println(log)
 
-  /** Positional arguments can be numbers, and options can follow them:
-    * head -c 16 README.md
-    */
+  // An option can take a numeric value: head -c 16 README.md
   val head = cmd("head")(-"c" := 16, "README.md")
   println(head)
+
+  // Numbers can also be positional arguments: seq 1 0.5 3
+  val sequence = cmd("seq")(1, 0.5, 3)
+  println(sequence)
 
   /** The executable does not need to be named first: java -version */
   val javaVersion = cmd("java")(-"version")
