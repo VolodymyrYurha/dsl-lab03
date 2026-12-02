@@ -8,7 +8,10 @@ lazy val root = project
   .settings(
     organization := "ch.usi.si.maise.edsl",
     // Replace with your data: one Developer(...) per group member.
-    developers := List(Developer("firstname.lastname", "FirstName LastName", "firstanme.lastname@usi.ch", url("https://yourwebsite.com"))),
+    developers := List(
+      Developer("yilmar", "Ruşen Ali Yılmaz", "yilmar@usi.ch", url("https://www.usi.ch")),
+      Developer("yurhav", "Volodymyr Yurha", "yurhav@usi.ch", url("https://www.usi.ch"))
+    ),
     name := "assignment-03-template",
     version := "2026.1.0",
     scalaVersion := scala3Version,
