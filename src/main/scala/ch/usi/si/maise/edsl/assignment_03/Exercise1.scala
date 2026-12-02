@@ -16,8 +16,11 @@ object CommandDSL:
   given Conversion[String, Argument] =
     (value: String) => Positional(value)
 
-  given [A](using Numeric[A]): Conversion[A, Argument] =
-    (value: A) => Positional(value.toString)
+  given Conversion[Int, Argument] =
+    (value: Int) => Positional(value.toString)
+
+  given Conversion[Double, Argument] =
+    (value: Double) => Positional(value.toString)
 
   extension (name: String)
     def unary_- : ShortFlag = ShortFlag(name)
@@ -25,9 +28,8 @@ object CommandDSL:
   def --(name: String): LongFlag = LongFlag(name)
 
   extension (flag: Flag)
-    def :=[A](value: A)(using Numeric[A]): OptionWithValue =
-      OptionWithValue(flag, value.toString)
-
+    def :=(value: Int): OptionWithValue = OptionWithValue(flag, value.toString)
+    def :=(value: Double): OptionWithValue = OptionWithValue(flag, value.toString)
     def :=(value: String): OptionWithValue = OptionWithValue(flag, value)
 
 end CommandDSL
@@ -68,10 +70,6 @@ end CommandDSL
   // An option can take a numeric value: head -c 16 README.md
   val head = cmd("head")(-"c" := 16, "README.md")
   println(head)
-
-  // Numbers can also be positional arguments: seq 1 0.5 3
-  val sequence = cmd("seq")(1, 0.5, 3)
-  println(sequence)
 
   /** The executable does not need to be named first: java -version */
   val javaVersion = cmd("java")(-"version")

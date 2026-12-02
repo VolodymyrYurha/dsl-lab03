@@ -25,7 +25,7 @@ trait ProcessAssertionBonusDSL extends ProcessAssertionDSL:
   // Plain left parentheses and a left-associated infix chain make the same
   // calls in Scala. grouped marks an entire predicate as one operand.
   def grouped(predicate: ResultPredicate): ResultPredicate = predicate match
-    case disjunction: Disjunction => disjunction.combined
+    case Disjunction(prefix, last) => prefix || last
     case _ => predicate
 
   // Scala groups the alphabetic operators to the left of each new operand,
